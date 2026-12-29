@@ -165,6 +165,7 @@ $("photoInput").addEventListener("change", async event => {
   isUploading = true;
   $("applyBtn").disabled = true;
   $("shareBtn").disabled = true;
+  $("shortLinkBtn").disabled = true;
   $("whatsappBtn").disabled = true;
   $("qrBtn").disabled = true;
   setUploadStatus("ছবি Cloudinary-তে Upload হচ্ছে…", "loading");
@@ -199,6 +200,7 @@ $("photoInput").addEventListener("change", async event => {
     isUploading = false;
     $("applyBtn").disabled = false;
     $("shareBtn").disabled = false;
+    $("shortLinkBtn").disabled = false;
     $("whatsappBtn").disabled = false;
     $("qrBtn").disabled = false;
     event.target.value = "";
@@ -265,6 +267,65 @@ async function shareGift() {
 }
 
 $("shareBtn").addEventListener("click", shareGift);
+
+
+// Create a short link using TinyURL's public URL-shortening endpoint.
+$("shortLinkBtn").addEventListener("click", async () => {
+  if (isUploading) {
+    alert("ছবি Upload শেষ হওয়া পর্যন্ত অপেক্ষা করুন।");
+    return;
+  }
+
+  const button = $("shortLinkBtn");
+  const status = $("shortLinkStatus");
+  const resultBox = $("shortLinkResult");
+  button.disabled = true;
+  button.textContent = "⏳ তৈরি হচ্ছে...";
+  status.textContent = "Short Link তৈরি হচ্ছে…";
+  status.dataset.state = "loading";
+  resultBox.hidden = true;
+
+  try {
+    const longUrl = createGiftLink();
+    const api = "https://tinyurl.com/api-create.php?url=" + encodeURIComponent(longUrl);
+    const response = await fetch(api);
+    if (!response.ok) throw new Error("Short link service response error");
+
+    const shortUrl = (await response.text()).trim();
+    if (!/^https:\/\/tinyurl\.com\/[A-Za-z0-9]+$/.test(shortUrl)) {
+      throw new Error("Short link তৈরি হয়নি। আবার চেষ্টা করুন।");
+    }
+
+    $("shortLinkInput").value = shortUrl;
+    resultBox.hidden = false;
+    status.textContent = "Short Link তৈরি হয়েছে! অন্য ফোনে খুলে পরীক্ষা করো।";
+    status.dataset.state = "success";
+  } catch (error) {
+    console.error("Short link error:", error);
+    status.textContent = "স্বয়ংক্রিয়ভাবে Short Link তৈরি হয়নি। Internet/CORS সমস্যা হতে পারে।";
+    status.dataset.state = "error";
+    // Manual fallback: open TinyURL's site with the long link ready to shorten.
+    window.open(
+      "https://tinyurl.com/app?url=" + encodeURIComponent(createGiftLink()),
+      "_blank",
+      "noopener,noreferrer"
+    );
+  } finally {
+    button.disabled = false;
+    button.textContent = "✨ Create Short Link";
+  }
+});
+
+$("copyShortLinkBtn").addEventListener("click", async () => {
+  const shortUrl = $("shortLinkInput").value;
+  try {
+    await navigator.clipboard.writeText(shortUrl);
+    $("shortLinkStatus").textContent = "Short Link কপি হয়েছে! ❤️";
+    $("shortLinkStatus").dataset.state = "success";
+  } catch (error) {
+    window.prompt("Short Link কপি করো:", shortUrl);
+  }
+});
 
 // WhatsApp share
 $("whatsappBtn").addEventListener("click", () => {

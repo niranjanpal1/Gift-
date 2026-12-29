@@ -403,3 +403,29 @@ footer {
     padding: 20px;
   }
 }
+
+
+#shortLinkBtn {
+  background: #a7f3d0;
+  color: #064e3b;
+}
+
+.short-link-result {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.short-link-result[hidden] {
+  display: none;
+}
+
+.short-link-result input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid #475569;
+  border-radius: 9px;
+  background: #252747;
+  color: white;
+}
