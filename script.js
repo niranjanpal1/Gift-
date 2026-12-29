@@ -78,14 +78,23 @@ function applyGift(data) {
 // Load gift details from a shared URL.
 function loadSharedGift() {
   const params = new URLSearchParams(location.search);
-  const hasGiftData = ["to", "title", "message", "theme", "photo"]
-    .some(key => params.has(key));
-
-  if (!hasGiftData) {
-    applyGift(defaultData);
-    return;
+  if (params.has("g")) {
+    try {
+      let b = params.get("g").replace(/-/g, "+").replace(/_/g, "/");
+      while (b.length % 4) b += "=";
+      const d = JSON.parse(decodeURIComponent(escape(atob(b))));
+      applyGift({
+        to: d.t || "",
+        title: d.ti || defaultData.title,
+        message: d.m || defaultData.message,
+        theme: allowedThemes.includes(d.th) ? d.th : defaultData.theme,
+        photo: d.p ? (d.p.startsWith("http") ? d.p : "https://res.cloudinary.com/" + CLOUD_NAME + "/image/upload/" + d.p) : ""
+      });
+      return;
+    } catch (e) {}
   }
-
+  const hasGiftData = ["to", "title", "message", "theme", "photo"].some(k => params.has(k));
+  if (!hasGiftData) { applyGift(defaultData); return; }
   const theme = params.get("theme") || defaultData.theme;
   applyGift({
     to: params.get("to") || "",
@@ -95,7 +104,6 @@ function loadSharedGift() {
     photo: params.get("photo") || ""
   });
 }
-
 loadSharedGift();
 
 // Open / close gift
