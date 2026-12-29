@@ -1,15 +1,75 @@
 
-const stage = document.getElementById("giftStage");
-const surprise = document.getElementById("surprise");
-const panel = document.getElementById("customPanel");
-const overlay = document.getElementById("overlay");
+const $ = id => document.getElementById(id);
 
-const title = document.getElementById("messageTitle");
-const message = document.getElementById("messageText");
-const photo = document.getElementById("giftPhoto");
+const stage = $("giftStage");
+const surprise = $("surprise");
+const panel = $("customPanel");
+const overlay = $("overlay");
+
+const title = $("messageTitle");
+const message = $("messageText");
+const photo = $("giftPhoto");
 
 let photoData = "";
 let isOpen = false;
+
+const defaultData = {
+  to: "",
+  title: "Surprise! ❤️",
+  message: "তোমার জীবন আনন্দে ভরে উঠুক!",
+  theme: "royal-gold"
+};
+
+let giftData = { ...defaultData };
+
+function applyGift(data) {
+  giftData = { ...giftData, ...data };
+
+  title.textContent = giftData.title;
+  message.textContent = giftData.message;
+
+  $("recipientGreeting").textContent =
+    giftData.to ? `প্রিয় ${giftData.to}, তোমার জন্য ❤️` : "";
+
+  document.body.dataset.theme = giftData.theme;
+  $("themeSelect").value = giftData.theme;
+
+  $("recipientInput").value = giftData.to;
+  $("titleInput").value = giftData.title;
+  $("messageInput").value = giftData.message;
+}
+
+// Load shared gift from URL
+function loadSharedGift() {
+  const params = new URLSearchParams(location.search);
+
+  if (
+    params.has("to") ||
+    params.has("title") ||
+    params.has("message") ||
+    params.has("theme")
+  ) {
+    applyGift({
+      to: params.get("to") || "",
+      title: params.get("title") || defaultData.title,
+      message: params.get("message") || defaultData.message,
+      theme: [
+        "royal-gold",
+        "midnight-neon",
+        "rose-gold",
+        "emerald",
+        "arctic",
+        "sunset"
+      ].includes(params.get("theme"))
+        ? params.get("theme")
+        : "royal-gold"
+    });
+  } else {
+    applyGift(defaultData);
+  }
+}
+
+loadSharedGift();
 
 // Open Gift
 function openGift() {
@@ -24,21 +84,21 @@ function openGift() {
   }, 650);
 }
 
-document.getElementById("openBtn").addEventListener("click", openGift);
+$("openBtn").addEventListener("click", openGift);
 stage.addEventListener("click", openGift);
 
-// Reset Gift
-document.getElementById("resetBtn").addEventListener("click", () => {
+// Reset
+$("resetBtn").addEventListener("click", () => {
   isOpen = false;
   stage.classList.remove("open");
   surprise.classList.remove("show");
 });
 
-document.getElementById("closeBtn").addEventListener("click", () => {
+$("closeBtn").addEventListener("click", () => {
   surprise.classList.remove("show");
 });
 
-// Customize Panel
+// Customize panel
 function openPanel() {
   panel.classList.add("show");
   overlay.classList.add("show");
@@ -49,62 +109,125 @@ function closePanel() {
   overlay.classList.remove("show");
 }
 
-document.getElementById("customizeBtn")
-  .addEventListener("click", openPanel);
-
-document.getElementById("closePanel")
-  .addEventListener("click", closePanel);
-
+$("customizeBtn").addEventListener("click", openPanel);
+$("closePanel").addEventListener("click", closePanel);
 overlay.addEventListener("click", closePanel);
 
-// Change Theme
-document.getElementById("themeSelect")
-  .addEventListener("change", (event) => {
-    document.body.dataset.theme = event.target.value;
+// Theme
+$("themeSelect").addEventListener("change", e => {
+  document.body.dataset.theme = e.target.value;
+  giftData.theme = e.target.value;
+});
+
+// Apply changes
+$("applyBtn").addEventListener("click", () => {
+  applyGift({
+    to: $("recipientInput").value.trim(),
+    title: $("titleInput").value.trim() || defaultData.title,
+    message: $("messageInput").value.trim() || defaultData.message,
+    theme: $("themeSelect").value
   });
 
-// Apply Custom Message
-document.getElementById("applyBtn")
-  .addEventListener("click", () => {
-    const newTitle = document.getElementById("titleInput").value.trim();
-    const newMessage = document.getElementById("messageInput").value.trim();
+  closePanel();
+  alert("Gift successfully customized! ❤️");
+});
 
-    title.textContent = newTitle || "Surprise! ❤️";
-    message.textContent = newMessage || "তোমার জন্য ভালোবাসা!";
+// Upload photo
+$("photoInput").addEventListener("change", event => {
+  const file = event.target.files[0];
 
-    closePanel();
-    alert("Gift successfully customized!");
-  });
+  if (!file) return;
 
-// Upload Photo
-document.getElementById("photoInput")
-  .addEventListener("change", (event) => {
-    const file = event.target.files[0];
+  if (!file.type.startsWith("image/")) {
+    alert("Please select an image.");
+    return;
+  }
 
-    if (!file) return;
+  if (file.size > 5 * 1024 * 1024) {
+    alert("ছবির সাইজ ৫ MB-এর কম রাখুন।");
+    event.target.value = "";
+    return;
+  }
 
-    if (!file.type.startsWith("image/")) {
-      alert("Please select an image.");
-      return;
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    photoData = reader.result;
+    photo.src = photoData;
+    $("photoPreview").src = photoData;
+    $("photoPreview").style.display = "block";
+    photo.style.display = "block";
+  };
+
+  reader.readAsDataURL(file);
+});
+
+// Create personalized URL
+function createGiftLink() {
+  const params = new URLSearchParams();
+
+  params.set("to", giftData.to);
+  params.set("title", giftData.title);
+  params.set("message", giftData.message);
+  params.set("theme", giftData.theme);
+
+  return location.origin + location.pathname + "?" + params.toString();
+}
+
+// Share link
+$("shareBtn").addEventListener("click", async () => {
+  const url = createGiftLink();
+
+  try {
+    if (navigator.share) {
+      await navigator.share({
+        title: giftData.title,
+        text: giftData.message,
+        url
+      });
+    } else {
+      await navigator.clipboard.writeText(url);
+      alert("Gift Link Copied! ❤️");
     }
-
-    if (file.size > 5 * 1024 * 1024) {
-      alert("ছবির সাইজ ৫ MB-এর কম রাখুন।");
-      return;
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      prompt("Copy your Gift Link:", url);
     }
+  }
+});
 
-    const reader = new FileReader();
+// WhatsApp share
+$("whatsappBtn").addEventListener("click", () => {
+  const url = createGiftLink();
 
-    reader.onload = () => {
-      photoData = reader.result;
-      photo.src = photoData;
-      photo.style.display = "block";
-    };
+  const text = `${giftData.title}\n${giftData.message}\n\n🎁 তোমার জন্য একটি বিশেষ উপহার:\n${url}`;
 
-    reader.readAsDataURL(file);
+  window.open(
+    "https://wa.me/?text=" + encodeURIComponent(text),
+    "_blank",
+    "noopener,noreferrer"
+  );
+});
+
+// QR Code
+$("qrBtn").addEventListener("click", () => {
+  const container = $("qrContainer");
+  container.innerHTML = "";
+
+  if (!window.QRCode) {
+    alert("QR library load হয়নি। Internet পরীক্ষা করুন।");
+    return;
+  }
+
+  new QRCode(container, {
+    text: createGiftLink(),
+    width: 180,
+    height: 180,
+    correctLevel: QRCode.CorrectLevel.H
   });
+});
 
-// Sound Effect
+// Sound
 function createSound() {
   try {
     const AudioContextClass =
@@ -132,52 +255,9 @@ function createSound() {
 
     oscillator.start();
     oscillator.stop(audio.currentTime + 0.4);
+
+    setTimeout(() => audio.close(), 600);
   } catch (error) {
     console.log("Audio unavailable", error);
   }
 }
-
-// QR Code
-document.getElementById("qrBtn")
-  .addEventListener("click", () => {
-    const container = document.getElementById("qrContainer");
-    container.innerHTML = "";
-
-    if (!window.QRCode) {
-      alert("QR library load হয়নি। Internet connection পরীক্ষা করুন।");
-      return;
-    }
-
-    new QRCode(container, {
-      text: window.location.href,
-      width: 180,
-      height: 180,
-      correctLevel: QRCode.CorrectLevel.H
-    });
-  });
-
-// Share Website Link
-document.getElementById("shareBtn")
-  .addEventListener("click", async () => {
-    const url = window.location.href;
-
-    if (url.startsWith("file:")) {
-      alert("আগে Website-টি GitHub Pages-এ Publish করুন।");
-      return;
-    }
-
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: title.textContent,
-          text: message.textContent,
-          url: url
-        });
-      } else {
-        await navigator.clipboard.writeText(url);
-        alert("Link copied!");
-      }
-    } catch (error) {
-      console.log("Share cancelled or unavailable.");
-    }
-  });
