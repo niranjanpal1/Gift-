@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1026">
+  <title>Magical Gift Box 3D</title>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body data-theme="royal-gold">
+
+  <header>
+    <div>
+      <h1>🎁 Magical Gift Box 3D</h1>
+      <p>একটি বিশেষ উপহার তৈরি করুন!</p>
+    </div>
+    <button id="customizeBtn">🎨 Customize</button>
+  </header>
+
+  <main>
+    <h2>তোমার জন্য একটি উপহার ❤️</h2>
+    <p>গিফট বক্সে ক্লিক করে খুলুন</p>
+
+    <div class="stage" id="giftStage">
+      <div class="gift-box">
+        <div class="box-body">
+          <div class="ribbon"></div>
+        </div>
+        <div class="box-lid">
+          <div class="bow">🎀</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="openBtn">🎁 Open Gift</button>
+      <button id="resetBtn">↩ Reset</button>
+    </div>
+
+    <section id="surprise" class="surprise">
+      <h2 id="messageTitle">Surprise! ❤️</h2>
+      <p id="messageText">তোমার জীবন আনন্দে ভরে উঠুক!</p>
+      <img id="giftPhoto" alt="Gift Photo">
+      <button id="closeBtn">Close</button>
+    </section>
+  </main>
+
+  <section class="custom-panel" id="customPanel">
+    <button id="closePanel" class="close-panel">✕</button>
+    <h2>🎨 Customize Gift</h2>
+
+    <label>Theme নির্বাচন করুন</label>
+    <select id="themeSelect">
+      <option value="royal-gold">Royal Gold</option>
+      <option value="midnight-neon">Midnight Neon</option>
+      <option value="rose-gold">Rose Gold</option>
+      <option value="emerald">Emerald</option>
+      <option value="arctic">Arctic Blue</option>
+      <option value="sunset">Sunset Amber</option>
+    </select>
+
+    <label>Gift Title</label>
+    <input id="titleInput" value="Surprise! ❤️">
+
+    <label>Gift Message</label>
+    <textarea id="messageInput">তোমার জীবন আনন্দে ভরে উঠুক!</textarea>
+
+    <label>ছবি Upload করুন</label>
+    <input type="file" id="photoInput" accept="image/*">
+
+    <button id="applyBtn">Apply Changes</button>
+
+    <hr>
+
+    <h3>Share Your Gift</h3>
+    <button id="shareBtn">🔗 Share Link</button>
+    <button id="qrBtn">📱 Create QR Code</button>
+    <div id="qrContainer"></div>
+
+    <p class="note">লিংক শেয়ার করতে আগে Website-টি GitHub Pages-এ Publish করুন।</p>
+  </section>
+
+  <div id="overlay"></div>
+
+  <footer>
+    <p>Made with ❤️ | Magical Gift Box 3D</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
