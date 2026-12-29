@@ -406,3 +406,17 @@ function createSound() {
     console.log("Audio unavailable", error);
   }
 }
+
+// Google Analytics event tracking
+function trackEvent(name) {
+  if (typeof gtag === "function") {
+    gtag("event", name);
+  }
+}
+$("openBtn").addEventListener("click", () => trackEvent("open_gift"));
+stage.addEventListener("click", () => trackEvent("open_gift"));
+$("shareBtn").addEventListener("click", () => trackEvent("share_gift"));
+$("whatsappBtn").addEventListener("click", () => trackEvent("whatsapp_share"));
+$("qrBtn").addEventListener("click", () => trackEvent("create_qr"));
+$("customizeBtn").addEventListener("click", () => trackEvent("customize_open"));
+$("applyBtn").addEventListener("click", () => trackEvent("apply_customization"));
