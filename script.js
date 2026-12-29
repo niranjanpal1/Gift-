@@ -21,7 +21,7 @@ let isUploading = false;
 const defaultData = {
   to: "",
   title: "Surprise! ❤️",
-  message: "তোমার জীবন আনন্দে ভরে উঠুক!",
+  message: "May your life be filled with happiness!",
   theme: "royal-gold",
   photo: ""
 };
@@ -61,7 +61,7 @@ function applyGift(data) {
   title.textContent = giftData.title;
   message.textContent = giftData.message;
   $("recipientGreeting").textContent =
-    giftData.to ? `প্রিয় ${giftData.to}, তোমার জন্য ❤️` : "";
+    giftData.to ? `Dear ${giftData.to}, this is for you ❤️` : "";
 
   document.body.dataset.theme = allowedThemes.includes(giftData.theme)
     ? giftData.theme
@@ -238,7 +238,7 @@ $("photoInput").addEventListener("change", async event => {
   }
 
   if (file.size > MAX_FILE_SIZE) {
-    alert("ছবির সাইজ ৫ MB-এর কম রাখুন।");
+    alert("Please keep the photo size under 5 MB.");
     event.target.value = "";
     return;
   }
@@ -250,7 +250,7 @@ $("photoInput").addEventListener("change", async event => {
   $("shareBtn").disabled = true;
   $("whatsappBtn").disabled = true;
   $("qrBtn").disabled = true;
-  setUploadStatus("ছবি Cloudinary-তে Upload হচ্ছে…", "loading");
+  setUploadStatus("Uploading photo to Cloudinary...", "loading");
 
   try {
     const formData = new FormData();
@@ -268,16 +268,16 @@ $("photoInput").addEventListener("change", async event => {
     if (!response.ok || !result.secure_url) {
       const reason = result.error && result.error.message
         ? result.error.message
-        : "Upload failed. Cloudinary preset settings পরীক্ষা করুন।";
+        : "Upload failed. Please check Cloudinary preset settings.";
       throw new Error(reason);
     }
 
     setGiftPhoto(result.secure_url);
-    setUploadStatus("ছবি সফলভাবে Upload হয়েছে! এখন Gift Link Share করতে পারো।", "success");
+    setUploadStatus("Photo uploaded successfully! Now you can share the gift link.", "success");
   } catch (error) {
     console.error("Cloudinary upload error:", error);
-    setUploadStatus(`Upload হয়নি: ${error.message}`, "error");
-    alert(`ছবি Upload করা যায়নি।\n${error.message}`);
+    setUploadStatus(`Upload failed: ${error.message}`, "error");
+    alert(`Photo could not be uploaded.\n${error.message}`);
   } finally {
     isUploading = false;
     $("applyBtn").disabled = false;
@@ -291,7 +291,7 @@ $("photoInput").addEventListener("change", async event => {
 // Apply custom text and theme. Uploaded image URL remains attached.
 $("applyBtn").addEventListener("click", () => {
   if (isUploading) {
-    alert("ছবি Upload শেষ হওয়া পর্যন্ত অপেক্ষা করুন।");
+    alert("Please wait until the photo upload finishes.");
     return;
   }
 
@@ -321,7 +321,7 @@ function createGiftLink() {
 
 async function shareGift() {
   if (isUploading) {
-    alert("ছবি Upload শেষ হওয়া পর্যন্ত অপেক্ষা করুন।");
+    alert("Please wait until the photo upload finishes.");
     return;
   }
 
@@ -338,11 +338,11 @@ async function shareGift() {
       await navigator.clipboard.writeText(url);
       alert("Gift Link Copied! ❤️");
     } else {
-      window.prompt("তোমার Gift Link কপি করো:", url);
+      window.prompt("Copy your gift link:", url);
     }
   } catch (error) {
     if (error.name !== "AbortError") {
-      window.prompt("তোমার Gift Link কপি করো:", url);
+      window.prompt("Copy your gift link:", url);
     }
   }
 }
@@ -352,12 +352,12 @@ $("shareBtn").addEventListener("click", shareGift);
 // WhatsApp share
 $("whatsappBtn").addEventListener("click", () => {
   if (isUploading) {
-    alert("ছবি Upload শেষ হওয়া পর্যন্ত অপেক্ষা করুন।");
+    alert("Please wait until the photo upload finishes.");
     return;
   }
 
   const url = createGiftLink();
-  const text = `${giftData.title}\n${giftData.message}\n\n🎁 তোমার জন্য একটি বিশেষ উপহার:\n${url}`;
+  const text = `${giftData.title}\n${giftData.message}\n\n🎁 A special gift for you:\n${url}`;
   window.open(
     "https://wa.me/?text=" + encodeURIComponent(text),
     "_blank",
@@ -368,7 +368,7 @@ $("whatsappBtn").addEventListener("click", () => {
 // QR Code
 $("qrBtn").addEventListener("click", () => {
   if (isUploading) {
-    alert("ছবি Upload শেষ হওয়া পর্যন্ত অপেক্ষা করুন।");
+    alert("Please wait until the photo upload finishes.");
     return;
   }
 
@@ -376,7 +376,7 @@ $("qrBtn").addEventListener("click", () => {
   container.innerHTML = "";
 
   if (!window.QRCode) {
-    alert("QR library load হয়নি। Internet পরীক্ষা করুন।");
+    alert("QR library did not load. Please check your internet.");
     return;
   }
 

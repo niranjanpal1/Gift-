@@ -32,14 +32,14 @@
   <header>
     <div>
       <h1>🎁 Magical Gift Box 3D</h1>
-      <p>একটি বিশেষ উপহার তৈরি করুন!</p>
+      <p>Create a special gift!</p>
     </div>
     <button id="customizeBtn">🎨 Customize</button>
   </header>
 
   <main>
-    <h2>তোমার জন্য একটি উপহার ❤️</h2>
-    <p>গিফট বক্সে ক্লিক করে খুলুন</p>
+    <h2>A Gift For You ❤️</h2>
+    <p>Click the gift box to open it</p>
     <div class="stage" id="giftStage">
       <div class="gift-box">
         <div class="box-body"><div class="ribbon"></div></div>
@@ -53,7 +53,7 @@
     <section id="surprise" class="surprise">
       <p id="recipientGreeting"></p>
       <h2 id="messageTitle">Surprise! ❤️</h2>
-      <p id="messageText">তোমার জীবন আনন্দে ভরে উঠুক!</p>
+      <p id="messageText">May your life be filled with happiness!</p>
       <img id="giftPhoto" alt="Gift Photo">
       <button id="closeBtn">Close</button>
     </section>
@@ -63,7 +63,7 @@
     <button id="closePanel" class="close-panel">✕</button>
     <h2>🎨 Customize Gift</h2>
 
-    <label for="themeSelect">Theme নির্বাচন করুন</label>
+    <label for="themeSelect">Select Theme</label>
     <select id="themeSelect">
       <option value="royal-gold">Royal Gold</option>
       <option value="midnight-neon">Midnight Neon</option>
@@ -73,16 +73,16 @@
       <option value="sunset">Sunset Amber</option>
     </select>
 
-    <label for="recipientInput">প্রাপকের নাম</label>
-    <input id="recipientInput" maxlength="40" placeholder="যেমন: Priya">
+    <label for="recipientInput">Recipient Name</label>
+    <input id="recipientInput" maxlength="40" placeholder="Example: Priya">
 
     <label for="titleInput">Gift Title</label>
     <input id="titleInput" maxlength="80" value="Surprise! ❤️">
 
     <label for="messageInput">Gift Message</label>
-    <textarea id="messageInput" maxlength="500">তোমার জীবন আনন্দে ভরে উঠুক!</textarea>
+    <textarea id="messageInput" maxlength="500">May your life be filled with happiness!</textarea>
 
-    <label for="photoInput">ছবি Upload করুন (সর্বোচ্চ ৫ MB)</label>
+    <label for="photoInput">Upload Photo (Max 5 MB)</label>
     <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp,image/gif">
     <p id="uploadStatus" class="upload-status" role="status" aria-live="polite"></p>
     <img id="photoPreview" alt="Photo Preview">
@@ -94,7 +94,7 @@
     <button id="whatsappBtn">🟢 WhatsApp Share</button>
     <button id="qrBtn">📱 Create QR Code</button>
     <div id="qrContainer"></div>
-    <p class="note">Gift Link তৈরি করে বন্ধুদের পাঠান। Upload করা ছবি Cloudinary-তে রাখা হবে, তাই অন্য ফোনেও দেখা যাবে।</p>
+    <p class="note">Create a gift link and send it to your friends. The uploaded photo will be saved on Cloudinary, so it can be seen on other phones too.</p>
   </section>
 
   <div id="overlay"></div>
