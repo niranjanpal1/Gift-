@@ -4,3 +4,17 @@ backup/
 # Temporary files
 *.bak
 *.tmp
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local development files
+.DS_Store

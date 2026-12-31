@@ -373,7 +373,7 @@ $("qrBtn").addEventListener("click", () => {
   }
 
   const container = $("qrContainer");
-  container.innerHTML = "";
+  container.replaceChildren();
 
   if (!window.QRCode) {
     alert("QR library did not load. Please check your internet.");
